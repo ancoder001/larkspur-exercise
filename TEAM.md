@@ -16,4 +16,3 @@ decides in the moment who does what.
 - Vishal Jha
 - Mesmin Stephan Christeradja
 - karthik ramamurthy
-- Subramani Narayanasamy
