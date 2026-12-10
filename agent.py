@@ -9,16 +9,127 @@ Where you edit:   grep -n '✏' agent.py   (six marks, one per place)
 Steps and gates:  https://anthropicpartnerbasecamp.bts.com/
 """
 from __future__ import annotations
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+from support import mock_backend
 from support import (MODEL, SYSTEM_PROMPT, call_local, execute_tool, mcp_client,
                      new_session, next_available_day, record_tool_result,
                      runtime_preamble)
 
 MAX_TOOL_CALLS = 8  # Larkspur's own build capped the loop here; then a human takes over.
 
+DATA_DIR = "/data"
+
 TONE_ADDENDUM = ""                       # ✏️ Build 4, step 4.1, intelligence goal
-EXTRA_TOOLS: List[Dict[str, Any]] = []   # ✏️ Build 2, step 2.1: schemas for the tools you add
-LOCAL_TOOLS: Dict[str, Any] = {}         # ✏️ Build 2, step 2.1: the functions behind them
+EXTRA_TOOLS: List[Dict[str, Any]] = [
+     {
+        "name": "seats_left",
+        "description": (
+            "Report how many seats are still open on one specific Larkspur flight on one "
+            "date, in economy (Y) and business (J). Use it when the customer asks whether "
+            "there is room for them or their party on a named flight, such as one "
+            "search_alternatives or get_flight_status returned. Not for finding a flight "
+            "or a day: use search_alternatives or next_available_day for that."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "flight_no": {"type": "string", "description": "Flight number, e.g. LK417"},
+                "date": {"type": "string", "description": "Local flight date, ISO format YYYY-MM-DD (e.g. 2025-05-08)"},
+            },
+            "required": ["flight_no", "date"],
+        },
+    }, 
+    
+]   # ✏️ Build 2, step 2.1: schemas for the tools you add
+    
+def seats_left(flight_no: str, date: str) -> Dict[str, Any]:
+    """Free seats on one flight, read straight from flights.csv. If the row is
+    not there, say so rather than guess."""
+    for row in mock_backend.load_flights():
+        if row["flight_no"] == flight_no and row["date"] == date:
+            return {"flight_no": flight_no, "date": date,
+                    "seats_left_Y": row["seats_left_Y"], "seats_left_J": row["seats_left_J"],
+                    "status": row["status"], "source": "flights.csv"}
+    return {"error": "No flight %s on %s in flights.csv, so seat count is unknown." % (flight_no, date)}
+
+FARE_RULES_PATH = DATA_DIR+"/fare_rules_excerpt.md"
+
+_sections_cache: Optional[List[Dict[str, str]]] = None
+
+
+def _fare_rules_sections() -> List[Dict[str, str]]:
+    """Split the excerpt on its `### ` headings. Cached: a classroom re-reads
+    this a lot and the file never changes mid-session."""
+    global _sections_cache
+    if _sections_cache is not None:
+        return _sections_cache
+
+    sections: List[Dict[str, str]] = []
+    try:
+        text = FARE_RULES_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        _note("cannot read %s: %s" % (FARE_RULES_PATH, exc))
+        _sections_cache = []
+        return _sections_cache
+
+    current: Optional[Dict[str, Any]] = None
+    for line in text.splitlines():
+        if line.startswith("### "):
+            heading = line[4:].strip()
+            match = re.match(r"^(\d+)\.\s*(.*)$", heading)
+            current = {
+                "number": match.group(1) if match else "",
+                "title": match.group(2) if match else heading,
+                "heading": heading,
+                "lines": [],
+            }
+            sections.append(current)
+        elif current is not None:
+            current["lines"].append(line)
+
+    for section in sections:
+        body = "\n".join(section.pop("lines")).strip()
+        section["text"] = "### %s\n\n%s" % (section["heading"], body)
+
+    _sections_cache = sections
+    return _sections_cache
+
+
+def _section_labels() -> str:
+    return ", ".join("%s (%s)" % (s["number"], s["title"]) for s in _fare_rules_sections())
+
+
+def tool_fare_rules(section: str) -> Tuple[str, bool]:
+    """Returns (text, is_error). Matches on the section number or on any part
+    of its title, because a caller asking about hotels will not know it is
+    section 6."""
+    query = (section or "").strip().lower()
+    query = re.sub(r"^section\s+", "", query).rstrip(".")
+    if not query:
+        return ("section is required. Available sections: %s." % _section_labels(), True)
+
+    sections = _fare_rules_sections()
+    if not sections:
+        return ("The fare rules excerpt is not readable on this machine. Expected "
+                "it at %s." % FARE_RULES_PATH, True)
+
+    for candidate in sections:
+        if query == candidate["number"]:
+            return (candidate["text"], False)
+    for candidate in sections:
+        if query in candidate["title"].lower():
+            return (candidate["text"], False)
+
+    return ("No section matches %r. Available sections: %s."
+            % (section, _section_labels()), True)
+
+
+LOCAL_TOOLS: Dict[str, Any] = {          # ✏️ Build 2, step 2.1: the functions behind them
+    "next_available_day": next_available_day,
+    "seats_left": seats_left,
+    "fare_rules":tool_fare_rules,
+}
+
 
 
 def text_of(response) -> str:
@@ -81,7 +192,7 @@ def run_agent(pnr: str, last_name: str, message: str) -> str:            # ✏�
 def tool_list() -> List[Dict[str, Any]]:                   # ✏️ Build 2, step 2.2
     """Given. Exactly what Claude is offered on every turn; run.py --show-tools
     prints this list."""
-    return build_tools() + EXTRA_TOOLS
+    return build_tools() + EXTRA_TOOLS + mcp_client.tools()
 
 
 # ──────────────────────────────────────────────────────────────────────────────
