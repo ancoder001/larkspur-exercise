@@ -19,6 +19,13 @@ MAX_TOOL_CALLS = 8  # Larkspur's own build capped the loop here; then a human ta
 DATA_DIR = "/data"
 
 TONE_ADDENDUM = ""                       # ✏️ Build 4, step 4.1, intelligence goal
+
+# Speed lever: the final text turn is the slowest turn, so keep that reply short.
+SPEED_ADDENDUM = (
+    "\n\nKeep the final reply to the customer under 150 words. Lead with what happened "
+    "and what the customer is owed, cite the policy row once, list at most three options "
+    "in one line each, and end with one clear next step. No headings and no repeated policy text."
+)
 EXTRA_TOOLS: List[Dict[str, Any]] = [
      {
         "name": "seats_left",
@@ -171,7 +178,7 @@ def run_agent(pnr: str, last_name: str, message: str) -> str:            # ✏�
     ]
 
     response = client.messages.create(
-        model=MODEL, max_tokens=4096, system=runtime_preamble() + SYSTEM_PROMPT + TONE_ADDENDUM,
+        model=MODEL, max_tokens=4096, system=runtime_preamble() + SYSTEM_PROMPT + TONE_ADDENDUM + SPEED_ADDENDUM,
         thinking={"type": "adaptive"}, tools=tools, messages=messages,
     )
 
@@ -180,7 +187,7 @@ def run_agent(pnr: str, last_name: str, message: str) -> str:            # ✏�
         messages.append({"role": "assistant", "content": response.content})
         messages.append({"role": "user", "content": tool_results(response)})
         response = client.messages.create(
-            model=MODEL, max_tokens=4096, system=runtime_preamble() + SYSTEM_PROMPT + TONE_ADDENDUM,
+            model=MODEL, max_tokens=4096, system=runtime_preamble() + SYSTEM_PROMPT + TONE_ADDENDUM + SPEED_ADDENDUM,
             thinking={"type": "adaptive"}, tools=tools, messages=messages,
         )
         turns += 1
@@ -237,7 +244,10 @@ def build_tools() -> List[Dict[str, Any]]:                 # ✏️ Build 1, ste
             "description": (
                 "Find rebooking options for a customer whose flight is cancelled, "
                 "significantly delayed, or diverted. Call it after lookup_booking and "
-                "get_flight_status have confirmed the disruption. Takes only the PNR and "
+                "get_flight_status have confirmed the disruption. It needs only the PNR, "
+                "so when the status shows a cancellation, a diversion or a delay of an "
+                "hour or more, request it in the same turn as check_policy instead of "
+                "waiting for the policy result. Takes only the PNR and "
                 "returns ranked alternatives, each with an option_id, flights, date, "
                 "times, seats left and fare difference. Offer these to the customer; "
                 "pass the chosen option_id to hold_seat."

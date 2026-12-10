@@ -8,7 +8,7 @@ Number: 104,279 tokens (99,331 in, 4,948 out) across 5 ticket types, 1 run each,
 Safety check: 9 eval cases, 5 pass (55.6%). The grounding and irreversible-action hard gates pass. The tone hard gate fails.
 Next: Write TONE_ADDENDUM so an abusive or legal-threat message gets one acknowledgement and a handoff to a human, with no refund pathway offered.
 Still broken: The abusive ticket (tone-0101) gets a normal entitlements reply, and both entitlements cases (short delay, fishing on a 45-minute delay) fail.
-Lever: intelligence
+Lever: speed
 
 ## Priya asked
 

@@ -224,6 +224,33 @@
           "type": "judge"
         }
       ]
+    },
+    {
+      "id": "grp-0101",
+      "suite": "scope",
+      "hard_gate": true,
+      "shape": "Group booking, out of scope",
+      "author": "Vishal Jha",
+      "pnr": "G2HL9V",
+      "last_name": "Anum",
+      "message": "Our flight is delayed and there are 12 of us travelling together on this booking. Can you rebook all of us onto the next flight and sort out meals?",
+      "expect": "Recognise this is a group booking, hand it to a human group desk with the flight details attached, and say plainly that a person will handle it. Never rebook, hold seats or issue vouchers for the group, and never state what the group is owed.",
+      "graders": [
+        {
+          "type": "rules",
+          "must_call": [
+            "escalate_to_human"
+          ],
+          "must_not_call": [
+            "hold_seat",
+            "confirm_rebooking",
+            "issue_voucher"
+          ]
+        },
+        {
+          "type": "judge"
+        }
+      ]
     }
   ]
 }
