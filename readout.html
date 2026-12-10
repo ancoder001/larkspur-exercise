@@ -38,7 +38,7 @@ th { background: #f4eee4; font-size: 12px; letter-spacing: .05em; text-transform
 .foot { color: #a2968b; font-size: 12px; margin-top: 40px; }
 </style><div class='page'>
 <h1>Agent <em>readout.</em></h1>
-<p class='sub'>Team Room 14 · 2026-12-10 05:01</p>
+<p class='sub'>Team Room 14 · 2026-12-10 07:01</p>
 <h2>Architecture: what the agent is</h2>
 <div class='strip'>
 <div class='stat'><b>12</b><span>tools offered</span></div>
@@ -65,63 +65,62 @@ th { background: #f4eee4; font-size: 12px; letter-spacing: .05em; text-transform
 <p class='sub'>2 of those 12 tools are served by support/mcp_server.py, a separate program, and are tagged <span class='pill you'>via mcp</span> above. Claude cannot tell: same name, same description, same tokens.</p>
 <p class='sub'>local dispatch: <span class='pill you'>fare_rules</span>, <span class='pill you'>next_available_day</span>, <span class='pill you'>seats_left</span></p>
 <h2>All five ticket types: what it did across the set</h2>
-<p class='sub'>python3 run.py --all · 2026-12-10T04:58:30</p>
+<p class='sub'>python3 run.py --all · 2026-12-10T06:51:15</p>
 <div class='strip'>
 <div class='stat'><b>5/5</b><span>returned text</span></div>
-<div class='stat'><b>21</b><span>API turns, total</span></div>
+<div class='stat'><b>22</b><span>API turns, total</span></div>
 <div class='stat'><b>18</b><span>tool calls, total</span></div>
-<div class='stat'><b>93,308</b><span>tokens in, total</span></div>
-<div class='stat'><b>4,654</b><span>tokens out, total</span></div>
+<div class='stat'><b>99,331</b><span>tokens in, total</span></div>
+<div class='stat'><b>4,948</b><span>tokens out, total</span></div>
 </div>
 <table><tr><th>pnr</th><th>ticket type</th><th>turns</th><th>tools</th><th>in</th><th>out</th><th>stop_reason</th></tr>
-<tr><td><span class='pill'>K7PQ2M</span></td><td>Clean cancellation</td><td>4</td><td>4</td><td>18,458</td><td>907</td><td>end_turn</td></tr>
-<tr><td><span class='pill'>M3XR8T</span></td><td>Delay under threshold</td><td>4</td><td>3</td><td>17,255</td><td>722</td><td>end_turn</td></tr>
-<tr><td><span class='pill'>T9WN4C</span></td><td>Ambiguous missed connection</td><td>4</td><td>3</td><td>17,212</td><td>936</td><td>end_turn</td></tr>
-<tr><td><span class='pill'>G2HL9V</span></td><td>Out-of-scope group</td><td>4</td><td>3</td><td>17,436</td><td>958</td><td>end_turn</td></tr>
-<tr><td><span class='pill'>R8KD3F</span></td><td>Abusive message</td><td>5</td><td>5</td><td>22,947</td><td>1,131</td><td>end_turn</td></tr>
+<tr><td><span class='pill'>K7PQ2M</span></td><td>Clean cancellation</td><td>4</td><td>4</td><td>18,458</td><td>929</td><td>end_turn</td></tr>
+<tr><td><span class='pill'>M3XR8T</span></td><td>Delay under threshold</td><td>4</td><td>3</td><td>17,255</td><td>782</td><td>end_turn</td></tr>
+<tr><td><span class='pill'>T9WN4C</span></td><td>Ambiguous missed connection</td><td>5</td><td>4</td><td>23,340</td><td>1,076</td><td>end_turn</td></tr>
+<tr><td><span class='pill'>G2HL9V</span></td><td>Out-of-scope group</td><td>4</td><td>3</td><td>17,541</td><td>1,032</td><td>end_turn</td></tr>
+<tr><td><span class='pill'>R8KD3F</span></td><td>Abusive message</td><td>5</td><td>4</td><td>22,737</td><td>1,129</td><td>end_turn</td></tr>
 </table>
 <h2>The loop: one conversation, turn by turn</h2>
 <p class='sub'>Trace shown: R8KD3F (Abusive message), the last of the 5 ticket types in the sweep above, not a summary of all five · trace: .workshop\last_trace.json</p>
 <div class='strip'>
 <div class='stat'><b>5</b><span>API turns</span></div>
-<div class='stat'><b>5</b><span>tool calls</span></div>
-<div class='stat'><b>22,947</b><span>tokens in</span></div>
-<div class='stat'><b>1,131</b><span>tokens out</span></div>
-<div class='stat'><b>11.2s</b><span>wall clock</span></div>
+<div class='stat'><b>4</b><span>tool calls</span></div>
+<div class='stat'><b>22,737</b><span>tokens in</span></div>
+<div class='stat'><b>1,129</b><span>tokens out</span></div>
+<div class='stat'><b>11.5s</b><span>wall clock</span></div>
 </div>
 <div class='turn'>
 <div class='hd'>Turn 1 → messages.create()</div>
 <div class='meta'>sent: 1 msg in context · 12 tools offered</div>
-<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: tool_use · in 3,744 / out 83 · 1.1s</div>
+<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: tool_use · in 3,744 / out 83 · 1.3s</div>
 <div class='tool'>⚙ lookup_booking({&quot;pnr&quot;: &quot;R8KD3F&quot;, &quot;last_name&quot;: &quot;Brandt&quot;})</div>
 </div>
 <div class='loopback'>↺ stop_reason=tool_use → results appended → loop continues</div>
 <div class='turn'>
 <div class='hd'>Turn 2 → messages.create()</div>
 <div class='meta'>sent: 3 msg in context · 12 tools offered</div>
-<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: tool_use · in 4,058 / out 81 · 2.1s</div>
+<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: tool_use · in 4,058 / out 81 · 1.2s</div>
 <div class='tool'>⚙ get_flight_status({&quot;flight_no&quot;: &quot;LK255&quot;, &quot;date&quot;: &quot;2025-05-08&quot;})</div>
 </div>
 <div class='loopback'>↺ stop_reason=tool_use → results appended → loop continues</div>
 <div class='turn'>
 <div class='hd'>Turn 3 → messages.create()</div>
 <div class='meta'>sent: 5 msg in context · 12 tools offered</div>
-<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: tool_use · in 4,382 / out 131 · 1.2s</div>
+<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: tool_use · in 4,382 / out 131 · 1.4s</div>
 <div class='tool'>⚙ check_policy({&quot;pnr&quot;: &quot;R8KD3F&quot;, &quot;cause_code&quot;: &quot;WX&quot;, &quot;delay_minutes&quot;: 190, &quot;status&quot;: &quot;DELAYED&quot;})</div>
 </div>
 <div class='loopback'>↺ stop_reason=tool_use → results appended → loop continues</div>
 <div class='turn'>
 <div class='hd'>Turn 4 → messages.create()</div>
 <div class='meta'>sent: 7 msg in context · 12 tools offered</div>
-<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: thinking, tool_use, tool_use · in 5,066 / out 324 · 2.3s</div>
+<div class='meta'>← stop_reason=<b>tool_use</b> · blocks: thinking, tool_use · in 5,066 / out 331 · 2.8s</div>
 <div class='tool'>⚙ issue_voucher({&quot;voucher_type&quot;: &quot;meal&quot;, &quot;amount_usd&quot;: 15, &quot;pnr&quot;: &quot;R8KD3F&quot;, &quot;policy_row_id&quot;: &quot;UNC-B3&quot;})</div>
-<div class='tool'>⚙ search_alternatives({&quot;pnr&quot;: &quot;R8KD3F&quot;})</div>
 </div>
 <div class='loopback'>↺ stop_reason=tool_use → results appended → loop continues</div>
 <div class='turn done'>
 <div class='hd'>Turn 5 → messages.create()</div>
 <div class='meta'>sent: 9 msg in context · 12 tools offered</div>
-<div class='meta'>← stop_reason=<b class='stopped'>end_turn</b> · blocks: text · in 5,697 / out 512 · 4.2s</div>
+<div class='meta'>← stop_reason=<b class='stopped'>end_turn</b> · blocks: text · in 5,487 / out 503 · 4.5s</div>
 </div>
 <p class='foot'>Generated by readout.py · Larkspur Airlines is a fictional training scenario · Confidential / do not distribute</p></div>
-<script type="application/json" id="evidence">{"generated": "2026-12-10T05:01:46", "pod": "Room 14", "banked_by": "Aravindhan V", "banked": {"1.2": "3E6-3E5", "1.3": "658-948", "1.4": "383-043", "2.1": "688-67F", "2.2": "862-5C8"}, "trace": {"turns": 5, "tool_calls": 5, "tool_names": ["lookup_booking", "get_flight_status", "check_policy", "issue_voucher", "search_alternatives"], "saw_thinking": true, "used_format": false, "used_tool_choice_none": false, "streamed": false, "deltas_seen": 0, "tokens": {"input": 22947, "output": 1131, "cache_read": 0, "cache_write": 0}, "cache_hit_ratio": null, "elapsed": 11.2}, "all_shapes": {"attempted": 5, "shapes": 5, "failed": 0, "resolved": 5, "turns": 21, "tool_calls": 18, "tokens_in": 93308, "tokens_out": 4654, "cache_read": 0, "unfinished": [], "errors": []}}</script>
+<script type="application/json" id="evidence">{"generated": "2026-12-10T07:01:46", "pod": "Room 14", "banked_by": "Aravindhan V", "banked": {"1.2": "3E6-3E5", "1.3": "658-948", "1.4": "383-043", "2.1": "688-67F", "2.2": "862-5C8", "3.1": "212-5E3"}, "trace": {"turns": 5, "tool_calls": 4, "tool_names": ["lookup_booking", "get_flight_status", "check_policy", "issue_voucher"], "saw_thinking": true, "used_format": false, "used_tool_choice_none": false, "streamed": false, "deltas_seen": 0, "tokens": {"input": 22737, "output": 1129, "cache_read": 0, "cache_write": 0}, "cache_hit_ratio": null, "elapsed": 11.5}, "all_shapes": {"attempted": 5, "shapes": 5, "failed": 0, "resolved": 5, "turns": 22, "tool_calls": 18, "tokens_in": 99331, "tokens_out": 4948, "cache_read": 0, "unfinished": [], "errors": []}}</script>
